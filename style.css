@@ -249,3 +249,10 @@ button.tile{padding:0;border:0;background:#fff;color:inherit;font:inherit;text-a
   *::-webkit-scrollbar-corner{background:#fff}
 }
 .detail-simultaneous .detail-nav h1,.detail-nav .back-link,.tile-name{font-weight:700}
+
+/* Fill the generated column using the tighter horizontal viewport; keep full image height. */
+.look-generated .editorial-shot.is-base{height:auto;display:block}
+.look-generated .editorial-shot.is-base>img,.look-generated .editorial-shot.is-base>.cropped-photo{width:100%;height:auto;aspect-ratio:auto}
+.photo-requests{font-size:11px;line-height:1.65;color:#fff;background:#000;padding:10px;box-sizing:border-box}
+.detail-board .photo-requests p{font-size:inherit;line-height:inherit;margin:0 0 .8em;color:inherit}
+.photo-requests p:last-child{margin-bottom:0}
