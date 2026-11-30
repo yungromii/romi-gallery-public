@@ -111,13 +111,13 @@ function detail(id) {
     return `<section class="look-column" aria-label="${category.label}"><div class="look-images"><div class="look-originals" aria-label="${category.label} 원본 사진"><div class="editorial originals-editorial" ${editing&&!originalNotice?`data-drop="${category.id}:original"`:""}>${originalNotice||renderShots(originals,true,category.id+':original')}${editing&&!originalNotice?'<div class="drop-hint">원본 사진</div>':''}</div>${requestCopy}</div><div class="look-generated" aria-label="${category.label} 생성 이미지"><div class="editorial generated-editorial" ${editing?`data-drop="${category.id}:generated"`:""}>${renderShots(generated,false,category.id+':generated')}${editing?'<div class="drop-hint">생성 이미지</div>':''}</div></div></div></section>`;
   }).join('');
   const interviewStyle={
-    '03':{quote:'제 관념 속에서 만들어낸 독일 디자이너인 거죠.',pull:{after:8,text:'저는 오히려 그 안경이 제 이미지에 더 잘 맞는다고 생각해요.'}},
-    '05':{quote:'멜의 추구미는 멜입니다.',pull:{after:7,text:'사람들에게 다양한 매력을 가진 사람으로 보이고 싶어요.'}}
+    '03':{pull:{after:8,text:'저는 오히려 그 안경이 제 이미지에 더 잘 맞는다고 생각해요.'}},
+    '05':{pull:{after:7,text:'사람들에게 다양한 매력을 가진 사람으로 보이고 싶어요.'}}
   }[p.id];
   const interviewStatus=p.permissions?.interview;
   const interviewNotice=interviewStatus==='declined'?'인터뷰 참여 비동의로<br>진행하지 않았습니다.':interviewStatus==='pending'?'인터뷰 참여 여부 확인 중':'인터뷰 준비 중';
   const interview=p.interviewHidden?'':p.interview && interviewStatus!=='declined'
-    ? `<div class="interview-article"><header class="interview-intro">${interviewStyle?`<blockquote class="interview-lead">“${escapeHtml(interviewStyle.quote)}”</blockquote>`:''}</header><div class="interview-questions">${p.interview.items.map((item,i)=>`<section class="interview-qa"><h4><span class="question-mark" aria-hidden="true">Q.</span>${escapeHtml(item.question)}</h4>${item.answer.map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`).join('')}</section>${interviewStyle?.pull.after===i?`<blockquote class="interview-pull">“${escapeHtml(interviewStyle.pull.text)}”</blockquote>`:''}`).join('')}</div></div>`
+    ? `<div class="interview-article"><div class="interview-questions">${p.interview.items.map((item,i)=>`<section class="interview-qa"><h4><span class="question-mark" aria-hidden="true">Q.</span>${escapeHtml(item.question)}</h4>${item.answer.map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`).join('')}</section>${interviewStyle?.pull.after===i?`<blockquote class="interview-pull">“${escapeHtml(interviewStyle.pull.text)}”</blockquote>`:''}`).join('')}</div></div>`
     : `<p class="interview-status-note">${interviewNotice}</p>`;
   app.innerHTML=`<article class="detail detail-simultaneous"><div class="detail-nav"><a class="back-link" href="#/">← 전체 보기</a><h1>${escapeHtml(displayName(p))}</h1></div><div class="detail-board">${lookColumns}<aside class="interview-sidebar" aria-label="${escapeHtml(p.name)} 인터뷰"><div class="interview-sticky"><div class="interview-copy">${interview}</div></div></aside></div></article>`;
   document.title='ROMI';
