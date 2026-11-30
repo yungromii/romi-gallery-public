@@ -266,3 +266,6 @@ button.tile{padding:0;border:0;background:#fff;color:inherit;font:inherit;text-a
   .detail-board>.interview-sidebar{height:100%;min-height:0}
   .detail-board .interview-sticky{height:100%;min-height:0;max-height:none;overscroll-behavior-y:contain}
 }
+
+/* Wrap interview questions and answers at character boundaries. */
+.detail-board .interview-qa h4,.detail-board .interview-qa p{word-break:break-all;overflow-wrap:anywhere}
