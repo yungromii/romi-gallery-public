@@ -163,7 +163,7 @@ body:not(.is-home) .site-footer{display:none}
 /* Daily / favorite / interview shown together in a dense board. */
 .detail-simultaneous{padding:24px 20px 10px}
 .detail-simultaneous .detail-nav{margin:0 0 14px;padding:0 2px}
-.detail-board{display:grid;grid-template-columns:minmax(0,50fr) minmax(0,50fr) minmax(0,26fr);gap:10px;align-items:start}
+.detail-board{display:grid;grid-template-columns:minmax(0,50fr) minmax(0,50fr) minmax(0,30fr);gap:10px;align-items:start}
 .look-column{min-width:0;max-height:calc(100dvh - 76px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ddd transparent;padding-right:3px}
 .look-heading{position:sticky;top:0;z-index:2;background:#fff;margin:0;padding:0 0 10px;font-size:.8rem;font-weight:500;line-height:1.5}
 .look-images{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:4px;align-items:start}
@@ -269,3 +269,8 @@ button.tile{padding:0;border:0;background:#fff;color:inherit;font:inherit;text-a
 
 /* Wrap interview questions and answers at character boundaries. */
 .detail-board .interview-qa h4,.detail-board .interview-qa p{word-break:break-all;overflow-wrap:anywhere}
+
+/* Give each detail column breathing room inside its scrolling area. */
+.detail-board>.look-column,.detail-board .interview-sticky{padding:6px 12px 10px 6px}
+.detail-board>.interview-sidebar{padding:0}
+@media(max-width:680px){.detail-board>.look-column,.detail-board .interview-sticky{padding:6px 8px 10px}.detail-board>.interview-sidebar{padding-top:20px}}
