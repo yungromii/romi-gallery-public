@@ -1,4 +1,4 @@
-import {photoMarkup} from './photo-media.js';
+import {photoMarkup,characterMarkup} from './photo-media.js?v=e3aef8e82266fb81';
 import {initialLayout} from './layout.js';
 const app=document.getElementById('app');let archive=null,galleryOrder=null;const editing=false,shotActions=()=>'',editedLayout=p=>initialLayout(p);
 let homeCategory = 'daily';
@@ -100,7 +100,7 @@ function detail(id) {
   const allImages=[...p.images.flatMap(image=>[image,image.detailImage].filter(Boolean)),...(p.extraPoses||[]),...(p.originalPhotos||[])];
   const byFile=new Map(allImages.map(image=>[image.file,image]));
   const baseFiles=new Set([...p.images.map(image=>(image.detailImage||image).file),...(p.extraPoses||[]).filter(image=>image.detailFraming==='base').map(image=>image.file)]);
-  const renderShots=(files,original=false,key='')=>files.map(file=>byFile.get(file)).filter(Boolean).map((image,i)=>`<figure ${editing?`draggable="true" data-file="${escapeHtml(image.file)}" data-bucket="${key}"`:""} class="editorial-shot ${original?'is-original':baseFiles.has(image.file)?'is-base':''}" style="width:${original||baseFiles.has(image.file)?'100%':Math.round((image.width||1254)*.42)+'px'}">${photoMarkup(image,p.name+' '+(original?'원본 사진':'로미 이미지 '+(i+1)),i<2?'eager':'lazy')}${shotActions(image.file,key)}</figure>`).join('');
+  const renderShots=(files,original=false,key='')=>files.map(file=>byFile.get(file)).filter(Boolean).map((image,i)=>`<figure ${editing?`draggable="true" data-file="${escapeHtml(image.file)}" data-bucket="${key}"`:""} class="editorial-shot ${original?'is-original':(baseFiles.has(image.file)||image.detailAlignment)?'is-base':''}" style="width:${original||(baseFiles.has(image.file)||image.detailAlignment)?'100%':Math.round((image.width||1254)*.42)+'px'}">${(original?photoMarkup:characterMarkup)(image,p.name+' '+(original?'원본 사진':'로미 이미지 '+(i+1)),i<2?'eager':'lazy')}${shotActions(image.file,key)}</figure>`).join('');
   const originalNotice=p.permissions?.photo==='denied'?'<div class="original-permission-note"><p>사진 사용 비동의로<br>공개하지 않습니다.</p></div>':'';
   const lookColumns=[{id:'daily',label:'일상 코디'},{id:'favorite',label:'가장 마음에 드는 코디'}].map(category=>{
     const looks=outfits.filter(outfit=>outfit.category===category.id);
