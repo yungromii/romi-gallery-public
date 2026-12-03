@@ -444,6 +444,9 @@ body:not(.is-home) .site-footer{display:none}
 
 .photo-requests{margin-top:12px;color:#111;font-weight:400;overflow-wrap:anywhere;word-break:keep-all}
 .photo-requests p{white-space:pre-wrap}
+.reference-photos{margin-top:12px}
+.reference-photo{width:100%;min-width:0}
+.reference-photo p{margin:3px 0 4px;text-align:center;font-size:11px}
 .photo-requests p:last-child{margin-bottom:0}
 
 /* Non-destructive display crops fit the same transparent photo frames. */

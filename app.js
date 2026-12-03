@@ -75,7 +75,6 @@ function detail(id) {
   const idx = archive.people.findIndex(p=>p.id===id);
   if(idx<0){home();return}
   const p=archive.people[idx];
-  const outfits=p.outfits||[];
   const allImages=[...p.images.flatMap(image=>[image,image.detailImage].filter(Boolean)),...(p.extraPoses||[]),...(p.originalPhotos||[])];
   const byFile=new Map(allImages.map(image=>[image.file,image]));
   const baseFiles=new Set([...p.images.map(image=>(image.detailImage||image).file),...(p.extraPoses||[]).filter(image=>image.detailFraming==='base').map(image=>image.file)]);
@@ -86,18 +85,22 @@ function detail(id) {
     const photoSize=original?(validDisplayCrop(image)||image):null;
     const photoRatio=photoSize?.width>photoSize?.height && photoSize.height>0
       ? ';--original-frame-ratio:'+photoSize.width+'/'+photoSize.height : '';
-    const alt=p.name+' '+(original?'원본 사진':'로미 이미지 '+(i+1));
+    const alt=image.referenceLabel||p.name+' '+(original?'원본 사진':'로미 이미지 '+(i+1));
     const loading=i<2?'eager':'lazy';
     return `<figure ${editing?`draggable="true" data-file="${escapeHtml(image.file)}" data-bucket="${key}"`:""} class="editorial-shot ${shotClass}" style="width:${width}${photoRatio}">${(original?photoMarkup:characterMarkup)(image,alt,loading)}${shotActions(image.file,key)}</figure>`;
   }).join('');
   const originalNotice=p.permissions?.photo==='denied'?'<div class="original-permission-note"><p>사진 사용 비동의로<br>공개하지 않습니다.</p></div>':'';
   const lookColumns=[{id:'daily',label:'일상 코디'},{id:'favorite',label:'가장 마음에 드는 코디'}].map(category=>{
-    const looks=outfits.filter(outfit=>outfit.category===category.id);
-    const slots=editedLayout(p);const originals=slots[category.id+':original'];
+    const slots=editedLayout(p);
+    const originalKey=category.id+':original';
+    const originals=slots[originalKey].filter(file=>!byFile.get(file)?.referenceLabel);
+    const references=slots[originalKey].filter(file=>byFile.get(file)?.referenceLabel);
     const generated=slots[category.id+':generated'];
     const requests=p.photoRequests?.[category.id]||[];
     const requestCopy=requests.length?`<div class="photo-requests" aria-label="${category.label} 사진 요청사항">${requests.flatMap(note=>String(note).split(/\n\s*\n/).map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`)).join('')}</div>`:'';
-    return `<section class="look-column" aria-label="${category.label}"><div class="look-images"><div class="look-originals" aria-label="${category.label} 원본 사진"><div class="editorial originals-editorial" ${editing&&!originalNotice?`data-drop="${category.id}:original"`:""}>${originalNotice||renderShots(originals,true,category.id+':original')}${editing&&!originalNotice?'<div class="drop-hint">원본 사진</div>':''}</div>${requestCopy}</div><div class="look-generated" aria-label="${category.label} 생성 이미지"><div class="editorial generated-editorial" ${editing?`data-drop="${category.id}:generated"`:""}>${renderShots(generated,false,category.id+':generated')}${editing?'<div class="drop-hint">생성 이미지</div>':''}</div></div></div></section>`;
+    const referencePhotos=references.length&&!originalNotice
+      ? `<div class="editorial originals-editorial reference-photos">${references.map(file=>`<div class="reference-photo">${renderShots([file],true,originalKey)}<p>${escapeHtml(byFile.get(file).referenceLabel)}</p></div>`).join('')}</div>` : '';
+    return `<section class="look-column" aria-label="${category.label}"><div class="look-images"><div class="look-originals" aria-label="${category.label} 원본 사진"><div class="editorial originals-editorial" ${editing&&!originalNotice?`data-drop="${category.id}:original"`:""}>${originalNotice||renderShots(originals,true,category.id+':original')}${editing&&!originalNotice?'<div class="drop-hint">원본 사진</div>':''}</div>${requestCopy}${referencePhotos}</div><div class="look-generated" aria-label="${category.label} 생성 이미지"><div class="editorial generated-editorial" ${editing?`data-drop="${category.id}:generated"`:""}>${renderShots(generated,false,category.id+':generated')}${editing?'<div class="drop-hint">생성 이미지</div>':''}</div></div></div></section>`;
   }).join('');
   const interviewStyle={
     '03':{pull:{after:8,text:'저는 오히려 그 안경이 제 이미지에 더 잘 맞는다고 생각해요.'}},
