@@ -1,3 +1,4 @@
+@font-face{font-family:'Onul Pyeongahn';src:url('./fonts/onul-pyeongahn-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Onul Samhwagothic';src:url('./fonts/onul-samhwagothic-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'J Yet Gothic';src:url('./fonts/j-yet-gothic-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'SM3 Naru';src:url('./fonts/sm3-naru-03.otf') format('opentype');font-weight:600 900;font-style:normal;font-display:swap}
@@ -276,7 +277,8 @@ input,textarea,select{font-family:inherit}
 }
 a.site-wordmark{pointer-events:auto}
 .detail-nav .back-link{min-width:44px}
-.detail-simultaneous .detail-nav h1,.detail-simultaneous .detail-nav .back-link,.detail-board .interview-qa p{font-family:'Onul Samhwagothic','SM3 Naru',sans-serif;font-weight:400}
+.detail-simultaneous .detail-nav h1,.detail-simultaneous .detail-nav .back-link{font-family:'Onul Samhwagothic','SM3 Naru',sans-serif;font-weight:400}
+.detail-board .interview-qa p{font-family:'Onul Pyeongahn','SM3 Naru',sans-serif;font-weight:400}
 
 /* Keep the original base-image scale inside narrower generated columns. */
 .look-generated .editorial-shot.is-base>.cropped-photo{width:100%;height:100%;aspect-ratio:auto}
