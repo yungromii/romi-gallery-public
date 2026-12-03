@@ -69,7 +69,7 @@ function home() {
       selectCategory(categories[next].id);
     });
   });
-  document.title='ROMI';
+  document.title='Type ROMI';
 }
 function detail(id) {
   const idx = archive.people.findIndex(p=>p.id===id);
@@ -112,7 +112,7 @@ function detail(id) {
     ? `<div class="interview-article"><div class="interview-questions">${p.interview.items.map((item,i)=>`<section class="interview-qa"><h4>${escapeHtml(item.question)}</h4>${item.answer.map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`).join('')}</section>${interviewStyle?.pull.after===i?`<blockquote class="interview-pull">“${escapeHtml(interviewStyle.pull.text)}”</blockquote>`:''}`).join('')}</div></div>`
     : `<p class="interview-status-note">${interviewNotice}</p>`;
   app.innerHTML=`<article class="detail detail-simultaneous"><div class="detail-nav"><a class="back-link" href="#/" aria-label="전체 보기">←</a><a class="site-masthead site-wordmark" href="#/" aria-label="type romi 홈으로" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}</a><h1>${escapeHtml(displayName(p))}</h1></div><div class="detail-board">${lookColumns}<aside class="interview-sidebar" aria-label="${escapeHtml(p.name)} 인터뷰"><div class="interview-sticky"><div class="interview-copy">${interview}</div></div></aside></div></article>`;
-  document.title='ROMI';
+  document.title='Type ROMI';
 }
 
 function route(){if(!archive)return;const hash=decodeURIComponent(location.hash||'#/');document.body.classList.toggle('is-home',!hash.startsWith('#/person/'));if(hash.startsWith('#/person/'))detail(hash.split('/')[2]);else home();window.scrollTo({top:0,behavior:'instant'});}
