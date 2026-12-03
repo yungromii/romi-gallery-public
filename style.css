@@ -1,3 +1,4 @@
+@font-face{font-family:'J Yet Gothic';src:url('./fonts/j-yet-gothic-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'SM3 Naru';src:url('./fonts/sm3-naru-03.otf') format('opentype');font-weight:600 900;font-style:normal;font-display:swap}
 @font-face{font-family:'SM3 Naru';src:url('./fonts/sm3-naru-02.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 :root{font-family:'SM3 Naru',sans-serif;color:#191919;background:#f5f4f0;font-synthesis:none}
@@ -180,7 +181,7 @@ body:not(.is-home) .site-footer{display:none}
 @media(max-width:680px){.detail-simultaneous{padding:24px 12px 12px}.detail-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.look-column{max-height:none;overflow:visible;padding:0}.look-images{display:flex;flex-direction:column;gap:6px}.look-generated{order:-1;width:100%}.look-originals{width:100%}.look-originals .originals-editorial{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.look-heading{position:static;font-size:.75rem;min-height:40px;padding-bottom:8px}.detail-board .interview-sidebar{grid-column:1 / -1;padding:20px 4px 0}.detail-board .interview-sticky{max-height:none;overflow:visible;padding:0}}
 /* Compact interview type and a centered person name. */
 .detail-board .interview-qa p,.detail-board .photo-requests p{font-size:12px;line-height:1.7;letter-spacing:0;margin:0 0 8px}
-.detail-board .interview-qa h4{display:block;font-size:12px;font-weight:700;line-height:1.65;margin:0 0 9px;text-indent:2em}
+.detail-board .interview-qa h4{display:block;font-family:'J Yet Gothic','SM3 Naru',sans-serif;font-size:12px;font-weight:400;line-height:1.65;margin:0 0 9px;text-indent:2em}
 .detail-board .question-mark{font-size:9px;line-height:2}
 .detail-board .interview-qa{margin-bottom:16px;padding-bottom:16px}
 .detail-board .interview-lead{font-size:16px;line-height:1.55;margin-bottom:20px}
