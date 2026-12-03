@@ -1,4 +1,4 @@
-@font-face{font-family:'Onul Pyeongahn';src:url('./fonts/onul-pyeongahn-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Onul Samhwagothic';src:url('./fonts/onul-samhwagothic-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'J Yet Gothic';src:url('./fonts/j-yet-gothic-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'SM3 Naru';src:url('./fonts/sm3-naru-03.otf') format('opentype');font-weight:600 900;font-style:normal;font-display:swap}
 @font-face{font-family:'SM3 Naru';src:url('./fonts/sm3-naru-02.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
@@ -89,7 +89,7 @@ body:not(.is-home) .site-footer{display:none}
 .interview-topics button:focus-visible{outline:1px solid #111;outline-offset:4px}
 .interview-chapter{font-size:.78rem;line-height:1.5;color:#666;margin:40px 0 20px;letter-spacing:.02em}
 .interview-chapter:first-child{margin-top:0}
-.interview-qa{border-bottom:1px solid var(--interview-rule);padding-bottom:28px;margin:0 0 28px;scroll-margin-top:90px;outline:none}
+.interview-qa{padding-bottom:28px;margin:0 0 28px;scroll-margin-top:90px;outline:none}
 .interview-qa h4{display:grid;grid-template-columns:20px 1fr;gap:7px;font-size:1rem;line-height:1.7;font-weight:600;margin:0 0 18px;word-break:keep-all}
 .question-mark{font-size:.75rem;line-height:2.25;font-weight:400}
 .interview-qa p{font-size:1rem;line-height:1.95;font-weight:400;margin:0 0 16px;letter-spacing:-.015em}
@@ -162,8 +162,12 @@ body:not(.is-home) .site-footer{display:none}
 .original-permission-note{display:flex;width:100%;aspect-ratio:1 / 1;align-items:center;justify-content:center;text-align:center;background:transparent}
 .original-permission-note p,.interview-status-note{font-size:.85rem;line-height:1.8;font-weight:400;color:#555;margin:0;word-break:keep-all}
 /* Daily / favorite / interview shown together in a dense board. */
-.detail-simultaneous{padding:24px 20px 10px}
-.detail-simultaneous .detail-nav{margin:0 0 14px;padding:0 2px}
+.detail-simultaneous{
+  --detail-gutter:20px;
+  --detail-nav-height:calc(var(--site-wordmark-width) * 254 / 1097);
+  --detail-content-top:calc(var(--site-wordmark-top) + var(--detail-nav-height) + 18px);
+  padding:var(--detail-content-top) var(--detail-gutter) 10px;
+}
 .detail-board{display:grid;grid-template-columns:minmax(0,50fr) minmax(0,50fr) minmax(0,30fr);gap:10px;align-items:start}
 .look-column{min-width:0;max-height:calc(100dvh - 76px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ddd transparent;padding-right:3px}
 .look-heading{position:sticky;top:0;z-index:2;background:#fff;margin:0;padding:0 0 10px;font-size:.8rem;font-weight:500;line-height:1.5}
@@ -179,7 +183,7 @@ body:not(.is-home) .site-footer{display:none}
 .detail-board .interview-qa h4{margin-bottom:12px}
 .detail-board .interview-qa p{line-height:1.8;margin-bottom:12px}
 .look-column .original-permission-note p{font-size:.75rem;line-height:1.6}
-@media(max-width:680px){.detail-simultaneous{padding:24px 12px 12px}.detail-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.look-column{max-height:none;overflow:visible;padding:0}.look-images{display:flex;flex-direction:column;gap:6px}.look-generated{order:-1;width:100%}.look-originals{width:100%}.look-heading{position:static;font-size:.75rem;min-height:40px;padding-bottom:8px}.detail-board .interview-sidebar{grid-column:1 / -1;padding:20px 4px 0}.detail-board .interview-sticky{max-height:none;overflow:visible;padding:0}}
+@media(max-width:680px){.detail-simultaneous{--detail-gutter:12px;padding-bottom:12px}.detail-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.look-column{max-height:none;overflow:visible;padding:0}.look-images{display:flex;flex-direction:column;gap:6px}.look-generated{order:-1;width:100%}.look-originals{width:100%}.look-heading{position:static;font-size:.75rem;min-height:40px;padding-bottom:8px}.detail-board .interview-sidebar{grid-column:1 / -1;padding:20px 4px 0}.detail-board .interview-sticky{max-height:none;overflow:visible;padding:0}}
 /* Compact interview type and a centered person name. */
 .detail-board .interview-qa p,.detail-board .photo-requests p{font-size:12px;line-height:1.7;letter-spacing:0;margin:0 0 8px}
 .detail-board .interview-qa h4{display:block;font-family:'J Yet Gothic','SM3 Naru',sans-serif;font-size:12px;font-weight:400;line-height:1.65;margin:0 0 9px;text-indent:2em}
@@ -191,9 +195,22 @@ body:not(.is-home) .site-footer{display:none}
   --site-wordmark-width:clamp(136px,18vw,198px);
   --site-wordmark-top:calc(8px + env(safe-area-inset-top,0px));
 }
-.detail.detail-simultaneous{padding-top:var(--site-wordmark-top)}
-.detail-simultaneous .detail-nav{display:grid;grid-template-columns:minmax(0,1fr) var(--site-wordmark-width) minmax(0,1fr);grid-template-rows:calc(var(--site-wordmark-width) * 254 / 1097);gap:8px;align-items:center;margin-bottom:18px}
-.detail-simultaneous .detail-nav .back-link{grid-column:1;grid-row:1;justify-self:start}
+.detail-simultaneous .detail-nav{
+  position:fixed;
+  top:var(--site-wordmark-top);
+  inset-inline:var(--detail-gutter);
+  z-index:100;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--site-wordmark-width) minmax(0,1fr);
+  grid-template-rows:var(--detail-nav-height);
+  gap:8px;
+  align-items:center;
+  margin:0;
+  padding:0 2px;
+  pointer-events:none;
+}
+.detail-simultaneous .detail-nav .back-link{grid-column:1;grid-row:1;justify-self:start;pointer-events:auto}
+.detail-nav .site-masthead{position:static;grid-column:2;grid-row:1;transform:none}
 .detail-simultaneous .detail-nav h1{grid-column:3;grid-row:1;text-align:right;justify-self:end;max-width:100%;overflow-wrap:anywhere;font-size:.85rem;line-height:1.5;font-weight:500}
 .home-tabs .category-dot{display:block;width:14px;height:14px;flex:none;border-radius:50%;opacity:.45;transition:opacity .15s}
 .home-tabs .category-dot--daily{background:#ff2b2b}
@@ -259,7 +276,7 @@ input,textarea,select{font-family:inherit}
 }
 a.site-wordmark{pointer-events:auto}
 .detail-nav .back-link{min-width:44px}
-.detail-simultaneous .detail-nav h1,.detail-simultaneous .detail-nav .back-link,.detail-board .interview-qa p{font-family:'Onul Pyeongahn','SM3 Naru',sans-serif;font-weight:400}
+.detail-simultaneous .detail-nav h1,.detail-simultaneous .detail-nav .back-link,.detail-board .interview-qa p{font-family:'Onul Samhwagothic','SM3 Naru',sans-serif;font-weight:400}
 
 /* Keep the original base-image scale inside narrower generated columns. */
 .look-generated .editorial-shot.is-base>.cropped-photo{width:100%;height:100%;aspect-ratio:auto}
@@ -267,11 +284,10 @@ a.site-wordmark{pointer-events:auto}
 .detail-board .photo-requests p{font-size:inherit;line-height:inherit;margin:0 0 .8em;color:inherit}
 .photo-requests p:last-child{margin-bottom:0}
 
-/* Desktop detail views use the remaining viewport height after navigation. */
+/* Each desktop column scrolls behind the fixed navigation. */
 @media(min-width:681px){
   body:has(.detail-simultaneous){height:100dvh;overflow:hidden}
-  .detail-simultaneous{height:100dvh;min-height:0;display:flex;flex-direction:column}
-  .detail-simultaneous .detail-nav{flex:none}
+  .detail.detail-simultaneous{height:100dvh;min-height:0;padding-top:0;display:flex;flex-direction:column}
   .detail-simultaneous .detail-board{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden}
   .detail-board>.look-column{height:100%;min-height:0;max-height:none;overscroll-behavior-y:contain}
   .detail-board>.interview-sidebar{height:100%;min-height:0}
@@ -285,3 +301,7 @@ a.site-wordmark{pointer-events:auto}
 .detail-board>.look-column,.detail-board .interview-sticky{padding:6px 12px 10px 6px}
 .detail-board>.interview-sidebar{padding:0}
 @media(max-width:680px){.detail-board>.look-column,.detail-board .interview-sticky{padding:6px 8px 10px}.detail-board>.interview-sidebar{padding-top:20px}}
+
+@media(min-width:681px){
+  .detail-board>.look-column,.detail-board .interview-sticky{padding-top:calc(var(--detail-content-top) + 6px)}
+}
