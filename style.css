@@ -218,6 +218,8 @@ body:not(.is-home) .site-footer{display:none}
 
 /* Fit original photographs inside their landing cell without cutting edges. */
 .tile-face>.landing-original{width:100%;height:100%;object-fit:contain}
+/* Keep the portrait source at the same height as its neighboring square thumbnails. */
+.tile[href="#/person/34/outfit/2"] .tile-front img{object-fit:contain}
 
 input,textarea,select{font-family:inherit}
 
