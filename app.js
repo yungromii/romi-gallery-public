@@ -99,7 +99,7 @@ function detail(id) {
     const requests=p.photoRequests?.[category.id]||[];
     const requestCopy=requests.length?`<div class="photo-requests" aria-label="${category.label} 사진 요청사항">${requests.flatMap(note=>String(note).split(/\n\s*\n/).map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`)).join('')}</div>`:'';
     const referencePhotos=references.length&&!originalNotice
-      ? `<div class="editorial originals-editorial reference-photos">${references.map(file=>`<div class="reference-photo">${renderShots([file],true,originalKey)}<p>${escapeHtml(byFile.get(file).referenceLabel)}</p></div>`).join('')}</div>` : '';
+      ? `<div class="editorial originals-editorial reference-photos">${renderShots(references,true,originalKey)}</div>` : '';
     return `<section class="look-column" aria-label="${category.label}"><div class="look-images"><div class="look-originals" aria-label="${category.label} 원본 사진"><div class="editorial originals-editorial" ${editing&&!originalNotice?`data-drop="${category.id}:original"`:""}>${originalNotice||renderShots(originals,true,category.id+':original')}${editing&&!originalNotice?'<div class="drop-hint">원본 사진</div>':''}</div>${requestCopy}${referencePhotos}</div><div class="look-generated" aria-label="${category.label} 생성 이미지"><div class="editorial generated-editorial" ${editing?`data-drop="${category.id}:generated"`:""}>${renderShots(generated,false,category.id+':generated')}${editing?'<div class="drop-hint">생성 이미지</div>':''}</div></div></div></section>`;
   }).join('');
   const interviewStyle={
