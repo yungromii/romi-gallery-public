@@ -19,6 +19,7 @@ const imageUrl = f => './assets/' + f.split('/').map(encodeURIComponent).join('/
 const displayName = p => p.name.replace(' / nii',' / nii');
 const photo = image => image.hoverOriginal ? imageUrl(image.hoverOriginal.file) : null;
 const plural = (n) => String(n).padStart(2,'0');
+const wordmarkImage = '<img src="./brand/type-romi.png?v=0864d4f0914df125" alt="type romi" width="1097" height="254">';
 const homeTabs = [
   {id:'daily',category:'daily',label:'일상 코디'},
   {id:'favorite',category:'favorite',label:'가장 마음에 드는 코디'},
@@ -58,7 +59,7 @@ function home() {
       const picked=galleryPicks.get(p.id)[selectedTab.category];
       return picked?card(p,picked.image,picked.i,selectedTab):`<div class="tile tile-unavailable" data-person="${p.id}" aria-label="${escapeHtml(p.name)}: 이 분류의 코디 없음"></div>`;
     }).join('');
-  app.innerHTML=`<div class="gallery-wrap"><header class="home-masthead"><h1 class="home-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry"><img src="./brand/type-romi.png?v=0864d4f0914df125" alt="type romi" width="1097" height="254"></h1><div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map(category=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}">${categoryDot(category.id)}</button>`).join('')}</div></header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
+  app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead"><h1 class="site-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}</h1><div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map(category=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}">${categoryDot(category.id)}</button>`).join('')}</div></header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
   const selectCategory=category=>{homeCategory=category;home();document.getElementById(`home-tab-${category}`).focus()};
   document.querySelectorAll('.home-tabs button').forEach((button,index)=>{
     button.addEventListener('click',()=>selectCategory(button.dataset.category));
@@ -98,7 +99,7 @@ function detail(id) {
   const interview=p.interviewHidden?'':p.interview && interviewStatus!=='declined'
     ? `<div class="interview-article"><div class="interview-questions">${p.interview.items.map((item,i)=>`<section class="interview-qa"><h4>${escapeHtml(item.question)}</h4>${item.answer.map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`).join('')}</section>${interviewStyle?.pull.after===i?`<blockquote class="interview-pull">“${escapeHtml(interviewStyle.pull.text)}”</blockquote>`:''}`).join('')}</div></div>`
     : `<p class="interview-status-note">${interviewNotice}</p>`;
-  app.innerHTML=`<article class="detail detail-simultaneous"><div class="detail-nav"><a class="back-link" href="#/">← 전체 보기</a><h1>${escapeHtml(displayName(p))}</h1></div><div class="detail-board">${lookColumns}<aside class="interview-sidebar" aria-label="${escapeHtml(p.name)} 인터뷰"><div class="interview-sticky"><div class="interview-copy">${interview}</div></div></aside></div></article>`;
+  app.innerHTML=`<article class="detail detail-simultaneous"><div class="detail-nav"><a class="back-link" href="#/">← 전체 보기</a><div class="site-masthead site-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}</div><h1>${escapeHtml(displayName(p))}</h1></div><div class="detail-board">${lookColumns}<aside class="interview-sidebar" aria-label="${escapeHtml(p.name)} 인터뷰"><div class="interview-sticky"><div class="interview-copy">${interview}</div></div></aside></div></article>`;
   document.title='ROMI';
 }
 

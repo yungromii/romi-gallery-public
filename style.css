@@ -186,9 +186,10 @@ body:not(.is-home) .site-footer{display:none}
 .detail-board .interview-qa{margin-bottom:16px;padding-bottom:16px}
 .detail-board .interview-lead{font-size:16px;line-height:1.55;margin-bottom:20px}
 .detail-board .interview-pull{font-size:14px;line-height:1.6;padding-left:12px;margin:24px 0}
-.detail-simultaneous .detail-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:18px}
+:root{--site-wordmark-width:clamp(136px,18vw,198px)}
+.detail-simultaneous .detail-nav{display:grid;grid-template-columns:minmax(0,1fr) var(--site-wordmark-width) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:18px}
 .detail-simultaneous .detail-nav .back-link{grid-column:1;grid-row:1;justify-self:start}
-.detail-simultaneous .detail-nav h1{grid-column:2;grid-row:1;text-align:center;justify-self:center;font-size:.85rem;line-height:1.5;font-weight:500}
+.detail-simultaneous .detail-nav h1{grid-column:3;grid-row:1;text-align:right;justify-self:end;max-width:100%;overflow-wrap:anywhere;font-size:.85rem;line-height:1.5;font-weight:500}
 .home-tabs .category-dot{display:block;width:14px;height:14px;flex:none;border-radius:50%;opacity:.45;transition:opacity .15s}
 .home-tabs .category-dot--daily{background:#ff2b2b}
 .home-tabs .category-dot--favorite{background:#b5ff00}
@@ -199,7 +200,7 @@ body:not(.is-home) .site-footer{display:none}
 @media(max-width:680px){.look-generated .editorial-shot.is-base{height:clamp(260px,48dvh,420px)}}
 /* The masthead floats over the gallery without reserving a row. */
 .is-home .gallery-wrap{padding-top:24px}
-.home-masthead{
+.site-masthead{
   position:fixed;
   top:calc(8px + env(safe-area-inset-top,0px));
   left:50%;
@@ -209,8 +210,8 @@ body:not(.is-home) .site-footer{display:none}
   justify-items:center;
   pointer-events:none;
 }
-.home-wordmark{margin:0}
-.home-wordmark img{display:block;width:clamp(136px,18vw,198px);height:auto}
+.site-wordmark{margin:0}
+.site-wordmark img{display:block;width:var(--site-wordmark-width);height:auto}
 .is-home .home-tabs{margin:0;padding:0;gap:28px;width:max-content;filter:drop-shadow(0 0 2px #fff)}
 .is-home .home-tabs button{pointer-events:auto}
 /* Editing controls stay outside the published composition. */
