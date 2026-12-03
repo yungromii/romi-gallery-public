@@ -25,17 +25,19 @@ const homeTabs = [
 ];
 function card(p, image, index, tab) {
   const originals=editedLayout(p)[tab.category+':original'];const matched=originals.includes(image.hoverOriginal?.file)?image.hoverOriginal.file:originals[0];
-  const cutout=p.permissions?.photo!=='denied'?selectedThumbnail(p.id,tab.category):null;
-  const src = cutout?'./thumbnails/'+encodeURIComponent(cutout.file):p.permissions?.photo!=='denied'&&matched?imageUrl(matched):null;
-  const name=`<span class="tile-name">${escapeHtml(displayName(p))}</span>`;
+  const photoPrivate=p.permissions?.photo==='denied';
+  const cutout=!photoPrivate?selectedThumbnail(p.id,tab.category):null;
+  const src = cutout?'./thumbnails/'+encodeURIComponent(cutout.file):!photoPrivate&&matched?imageUrl(matched):null;
   const character=`<img src="${imageUrl(image.file)}" alt="${escapeHtml(p.name)} 로미 캐릭터 ${index+1}" loading="lazy">`;
   const original=cutout
     ? `<img class="landing-original landing-cutout" src="${src}" alt="${escapeHtml(p.name)} 원본 사진 누끼" loading="lazy" width="${cutout.width}" height="${cutout.height}">`
     : `<img class="landing-original" src="${src}" alt="${escapeHtml(p.name)} 원본 사진" loading="lazy">`;
-  const front=character+(src?'':name);
-  const back=src?`<div class="tile-face tile-back">${original}${name}</div>`:'';
+  const back=photoPrivate
+    ? '<div class="tile-face tile-back tile-back-private"><span>비공개</span></div>'
+    : src?`<div class="tile-face tile-back">${original}</div>`:'';
+  const tileState=photoPrivate?'photo-private':src?'has-original':'no-original';
   const destination=`#/person/${p.id}/outfit/${index+1}`;
-  return `<a data-person="${p.id}" class="tile ${src?'has-original':'no-original'}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지"><div class="tile-inner"><div class="tile-face tile-front">${front}</div>${back}</div></a>`;
+  return `<a data-person="${p.id}" class="tile ${tileState}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지${photoPrivate?", 원본 사진 비공개":""}"><div class="tile-inner"><div class="tile-face tile-front">${character}</div>${back}</div></a>`;
 }
 const categoryDot = category => `<span class="category-dot category-dot--${category}" aria-hidden="true"></span>`;
 function home() {
