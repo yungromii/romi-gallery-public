@@ -252,7 +252,9 @@ input,textarea,select{font-family:inherit}
   *::-webkit-scrollbar-button{display:none}
   *::-webkit-scrollbar-corner{background:#fff}
 }
-.detail-simultaneous .detail-nav h1,.detail-nav .back-link{font-weight:700}
+a.site-wordmark{pointer-events:auto}
+.detail-nav .back-link{font-weight:700;min-width:44px}
+.detail-simultaneous .detail-nav h1{font-family:'J Yet Gothic','SM3 Naru',sans-serif;font-weight:400}
 
 /* Keep the original base-image scale inside narrower generated columns. */
 .look-generated .editorial-shot.is-base>.cropped-photo{width:100%;height:100%;aspect-ratio:auto}
