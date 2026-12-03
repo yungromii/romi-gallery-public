@@ -3,14 +3,12 @@ import {initialLayout} from './layout.js';
 const app=document.getElementById('app');let archive=null,galleryOrder=null;const editing=false,shotActions=()=>'',editedLayout=p=>initialLayout(p);
 let homeCategory = 'daily';
 let galleryPicks = null;
-let landingThumbnails = {};
 let hoverThumbnails = {};
 const landingThumbnailPicks = new Map();
-function selectedThumbnail(personId,category,originalTab){
-  const key=(originalTab?'original:':'hover:')+personId+':'+category;
+function selectedThumbnail(personId,category){
+  const key=personId+':'+category;
   if(!landingThumbnailPicks.has(key)){
-    const thumbnails=originalTab?landingThumbnails:hoverThumbnails;
-    const options=thumbnails[personId]?.[category]||[];
+    const options=hoverThumbnails[personId]?.[category]||[];
     landingThumbnailPicks.set(key,options.length?options[Math.floor(Math.random()*options.length)]:null);
   }
   return landingThumbnailPicks.get(key);
@@ -19,26 +17,25 @@ const gallerySettings = {randomOrder:false, randomOutfit:false};
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imageUrl = f => './assets/' + f.split('/').map(encodeURIComponent).join('/');
 const displayName = p => p.name.replace(' / nii',' / nii');
-const mediaForFile=(p,file)=>[...(p.originalPhotos||[]),...p.images.flatMap(i=>[i,i.detailImage].filter(Boolean)),...(p.extraPoses||[])].find(i=>i.file===file)||{file};
 const photo = image => image.hoverOriginal ? imageUrl(image.hoverOriginal.file) : null;
 const plural = (n) => String(n).padStart(2,'0');
 const homeTabs = [
   {id:'daily',category:'daily',label:'일상 코디'},
   {id:'favorite',category:'favorite',label:'가장 마음에 드는 코디'},
-  {id:'original-daily',category:'daily',original:true,label:'일상 코디 원본 사진'},
-  {id:'original-favorite',category:'favorite',original:true,label:'가장 마음에 드는 코디 원본 사진'},
 ];
 function card(p, image, index, tab) {
   const originals=editedLayout(p)[tab.category+':original'];const matched=originals.includes(image.hoverOriginal?.file)?image.hoverOriginal.file:originals[0];
-  const cutout=p.permissions?.photo!=='denied'?selectedThumbnail(p.id,tab.category,tab.original):null;
+  const cutout=p.permissions?.photo!=='denied'?selectedThumbnail(p.id,tab.category):null;
   const src = cutout?'./thumbnails/'+encodeURIComponent(cutout.file):p.permissions?.photo!=='denied'&&matched?imageUrl(matched):null;
   const name=`<span class="tile-name">${escapeHtml(displayName(p))}</span>`;
   const character=`<img src="${imageUrl(image.file)}" alt="${escapeHtml(p.name)} 로미 캐릭터 ${index+1}" loading="lazy">`;
-  const original=!tab.original&&!cutout&&src?`<img class="landing-original landing-uncropped" src="${src}" alt="${escapeHtml(p.name)} 원본 사진" loading="lazy">`:cutout?`<img class="landing-original landing-cutout" src="${src}" alt="${escapeHtml(p.name)} 원본 사진 누끼" loading="lazy" width="${cutout.width}" height="${cutout.height}">`:src?photoMarkup(mediaForFile(p,matched),p.name+'의 원본 사진','lazy','landing-original'):'';
-  const front=tab.original?original+name:character+(src?'':name);
-  const back=src?`<div class="tile-face tile-back">${tab.original?character:original}${name}</div>`:'';
+  const original=cutout
+    ? `<img class="landing-original landing-cutout" src="${src}" alt="${escapeHtml(p.name)} 원본 사진 누끼" loading="lazy" width="${cutout.width}" height="${cutout.height}">`
+    : `<img class="landing-original" src="${src}" alt="${escapeHtml(p.name)} 원본 사진" loading="lazy">`;
+  const front=character+(src?'':name);
+  const back=src?`<div class="tile-face tile-back">${original}${name}</div>`:'';
   const destination=`#/person/${p.id}/outfit/${index+1}`;
-  return `<a data-person="${p.id}" class="tile ${src?'has-original':'no-original'}${tab.original?' is-original-view':''}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지${tab.original&&!src?', 공개된 원본 사진 없음':''}"><div class="tile-inner"><div class="tile-face tile-front">${front}</div>${back}</div></a>`;
+  return `<a data-person="${p.id}" class="tile ${src?'has-original':'no-original'}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지"><div class="tile-inner"><div class="tile-face tile-front">${front}</div>${back}</div></a>`;
 }
 const categoryDot = category => `<span class="category-dot category-dot--${category}" aria-hidden="true"></span>`;
 function home() {
@@ -50,7 +47,7 @@ function home() {
       const j=Math.floor(Math.random()*(i+1));
       [galleryOrder[i],galleryOrder[j]]=[galleryOrder[j],galleryOrder[i]];
     }
-    galleryPicks=new Map(galleryOrder.map(p=>[p.id,Object.fromEntries(categories.filter(tab=>!tab.original).map(category=>{
+    galleryPicks=new Map(galleryOrder.map(p=>[p.id,Object.fromEntries(categories.map(category=>{
       const slots=editedLayout(p);const choices=p.images.map((image,i)=>({image,i})).filter(item=>slots[category.id+':generated'].includes((item.image.detailImage||item.image).file)).sort((a,b)=>slots[category.id+':generated'].indexOf((a.image.detailImage||a.image).file)-slots[category.id+':generated'].indexOf((b.image.detailImage||b.image).file));
       return [category.id,choices.length?(gallerySettings.randomOutfit?choices[Math.floor(Math.random()*choices.length)]:choices[0]):null];
     }))]));
@@ -104,4 +101,4 @@ function detail(id) {
 }
 
 function route(){if(!archive)return;const hash=decodeURIComponent(location.hash||'#/');document.body.classList.toggle('is-home',!hash.startsWith('#/person/'));if(hash.startsWith('#/person/'))detail(hash.split('/')[2]);else home();window.scrollTo({top:0,behavior:'instant'});}
-Promise.all([fetch('./gallery.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('./landing-thumbnails.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([data,thumbnails])=>{archive=data.archive;landingThumbnails=thumbnails.people||{};hoverThumbnails=thumbnails.hoverPeople||{};route();window.addEventListener('hashchange',route);}).catch(()=>{app.innerHTML='<p style="padding:48px 24px">이미지 목록을 불러오지 못했습니다. 잠시 후 다시 방문해 주세요.</p>';});
+Promise.all([fetch('./gallery.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('./landing-thumbnails.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([data,thumbnails])=>{archive=data.archive;hoverThumbnails=thumbnails.hoverPeople||{};route();window.addEventListener('hashchange',route);}).catch(()=>{app.innerHTML='<p style="padding:48px 24px">이미지 목록을 불러오지 못했습니다. 잠시 후 다시 방문해 주세요.</p>';});
