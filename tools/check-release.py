@@ -40,7 +40,8 @@ if thumbnail_file.exists():
     thumbnails=json.loads(thumbnail_file.read_text())
     private_check(thumbnails)
     by_id={p['id']:p for p in people}; thumbnail_assets=set()
-    for person_id,categories in thumbnails['people'].items():
+    entries=[*thumbnails['people'].items(),*thumbnails.get('hoverPeople',{}).items()]
+    for person_id,categories in entries:
         assert person_id in by_id,'Unknown thumbnail person'
         assert by_id[person_id].get('permissions',{}).get('photo')!='denied','Nonconsenting thumbnail'
         for category,images in categories.items():
