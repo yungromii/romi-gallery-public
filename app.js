@@ -40,7 +40,6 @@ function card(p, image, index, tab) {
   const destination=`#/person/${p.id}/outfit/${index+1}`;
   return `<a data-person="${p.id}" class="tile ${tileState}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지${photoPrivate?", 원본 사진 비공개":""}"><div class="tile-inner"><div class="tile-face tile-front">${character}</div>${back}</div></a>`;
 }
-const categoryDot = category => `<span class="category-dot category-dot--${category}" aria-hidden="true"></span>`;
 function home() {
   const categories=homeTabs;
   const selectedTab=categories.find(tab=>tab.id===homeCategory);
@@ -59,7 +58,7 @@ function home() {
       const picked=galleryPicks.get(p.id)[selectedTab.category];
       return picked?card(p,picked.image,picked.i,selectedTab):`<div class="tile tile-unavailable" data-person="${p.id}" aria-label="${escapeHtml(p.name)}: 이 분류의 코디 없음"></div>`;
     }).join('');
-  app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead"><h1 class="site-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}</h1><div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map(category=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}">${categoryDot(category.id)}</button>`).join('')}</div></header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
+  app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead"><h1 class="site-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}</h1><div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map((category,index)=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}"><img class="category-number" src="./brand/category-${index+1}.png" alt=""></button>`).join('')}</div></header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
   const selectCategory=category=>{homeCategory=category;home();document.getElementById(`home-tab-${category}`).focus()};
   document.querySelectorAll('.home-tabs button').forEach((button,index)=>{
     button.addEventListener('click',()=>selectCategory(button.dataset.category));
