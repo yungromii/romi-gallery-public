@@ -210,7 +210,7 @@ body:not(.is-home) .site-footer{display:none}
   pointer-events:none;
 }
 .home-wordmark{margin:0}
-.home-wordmark img{display:block;width:clamp(144px,19vw,210px);height:auto}
+.home-wordmark img{display:block;width:clamp(136px,18vw,198px);height:auto}
 .is-home .home-tabs{margin:0;padding:0;gap:28px;width:max-content;filter:drop-shadow(0 0 2px #fff)}
 .is-home .home-tabs button{pointer-events:auto}
 /* Editing controls stay outside the published composition. */
