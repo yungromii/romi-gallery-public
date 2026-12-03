@@ -4,6 +4,8 @@ Public read-only gallery: https://yungromii.github.io/romi-gallery-public/
 
 Since 2026-11-26 this repository is the sole operating website. GitHub Pages publishes `main` from the repository root. The previous private management site is retained as an archive and is no longer the editing or release source. There are no public editing or save controls.
 
+The “type romi” wordmark uses Mathigon by Xiaoyuan Gao / notyourtypefoundry.
+
 ## Maintenance
 
 Update this repository directly through the maintenance workspace. Its private `romi-maintenance/README.md` documents the preserved placements, source identity mapping and exclusion records. Never publish those private records. Existing hidden/deleted images must remain absent during Drive synchronization; only an explicit restoration request can reintroduce one.
