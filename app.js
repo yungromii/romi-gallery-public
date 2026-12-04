@@ -21,6 +21,38 @@ const photo = image => image.hoverOriginal ? imageUrl(image.hoverOriginal.file) 
 const plural = (n) => String(n).padStart(2,'0');
 const wordmarkImage = '<img src="./brand/type-romi.png?v=0864d4f0914df125" alt="type romi" width="1097" height="254">';
 const animatedWordmark = `<span class="wordmark-letters" aria-hidden="true">${Array.from({length:8},(_,index)=>`<span style="--letter:${index}"></span>`).join('')}</span>`;
+const projectDescription = '실제 인물의 스타일을 수집하고, 학습된 AI를 활용해 규격화된 캐릭터 ‘로미 ROMI’의 형태로 재생성한다. 동일한 조형적 기준 안에서 각 인물의 개성이 어떻게 보존 혹은 생략되는지 살펴보고, 재현된 이미지에 대한 당사자의 반응과 감상을 인터뷰를 통해 기록한다. 이를 통해 실제 인물과 캐릭터화된 자아 사이의 관계를 탐구한다.';
+function setupWordmark() {
+  const wordmark = app.querySelector('.home-wordmark');
+  const letters = wordmark.querySelector('.wordmark-letters');
+  const order = [...letters.children];
+  let lastLetter;
+  const shuffle = () => {
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    if(order[0]===lastLetter) [order[0],order[1]]=[order[1],order[0]];
+    order.forEach((letter,index)=>letter.style.setProperty('--blink-order',index));
+    lastLetter=order.at(-1);
+  };
+  shuffle();
+  letters.addEventListener('animationiteration',event=>{if(event.target===letters)shuffle()});
+
+  const trigger = wordmark.querySelector('summary');
+  wordmark.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')wordmark.open=true});
+  wordmark.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')wordmark.open=false});
+  trigger.addEventListener('click',event=>{if(event.pointerType==='mouse')event.preventDefault()});
+  app.querySelector('.gallery-wrap').addEventListener('pointerdown',event=>{
+    if(!wordmark.contains(event.target))wordmark.open=false;
+  });
+  wordmark.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&wordmark.open){
+      wordmark.open=false;
+      trigger.focus();
+    }
+  });
+}
 const homeTabs = [
   {id:'daily',category:'daily',label:'일상 코디'},
   {id:'favorite',category:'favorite',label:'가장 마음에 드는 코디'},
@@ -59,7 +91,14 @@ function home() {
       const picked=galleryPicks.get(p.id)[selectedTab.category];
       return picked?card(p,picked.image,picked.i,selectedTab):`<div class="tile tile-unavailable" data-person="${p.id}" aria-label="${escapeHtml(p.name)}: 이 분류의 코디 없음"></div>`;
     }).join('');
-  app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead"><h1 class="site-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}${animatedWordmark}</h1><div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map((category,index)=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}"><img class="category-number" src="./brand/category-${index+1}${homeCategory===category.id?'-selected':''}.png?v=fef6fdd28ad2ed2b" alt=""></button>`).join('')}</div></header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
+  app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead">
+    <details class="home-wordmark">
+      <summary aria-label="Type ROMI 프로젝트 설명"><h1 class="site-wordmark">${wordmarkImage}${animatedWordmark}</h1></summary>
+      <div class="project-description"><p>${projectDescription}</p></div>
+    </details>
+    <div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map((category,index)=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}"><img class="category-number" src="./brand/category-${index+1}${homeCategory===category.id?'-selected':''}.png?v=521990e8d84d8c44" alt=""><img class="category-number category-number-hover" src="./brand/category-${index+1}-hover.png?v=521990e8d84d8c44" alt=""></button>`).join('')}</div>
+  </header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
+  setupWordmark();
   const selectCategory=category=>{homeCategory=category;home();document.getElementById(`home-tab-${category}`).focus()};
   document.querySelectorAll('.home-tabs button').forEach((button,index)=>{
     button.addEventListener('click',()=>selectCategory(button.dataset.category));
