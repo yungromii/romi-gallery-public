@@ -34,11 +34,11 @@ function card(p, image, index, tab) {
     ? `<img class="landing-original landing-cutout" src="${src}" alt="${escapeHtml(p.name)} 원본 사진 누끼" loading="lazy" width="${cutout.width}" height="${cutout.height}">`
     : `<img class="landing-original" src="${src}" alt="${escapeHtml(p.name)} 원본 사진" loading="lazy">`;
   const back=photoPrivate
-    ? '<div class="tile-face tile-back tile-back-private"><span>비동의</span></div>'
+    ? '<div class="tile-face tile-back tile-back-private"><span>비공개</span></div>'
     : src?`<div class="tile-face tile-back">${original}</div>`:'';
   const tileState=photoPrivate?'photo-private':src?'has-original':'no-original';
   const destination=`#/person/${p.id}/outfit/${index+1}`;
-  return `<a data-person="${p.id}" class="tile ${tileState}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지${photoPrivate?", 원본 사진 사용 비동의":""}"><div class="tile-inner"><div class="tile-face tile-front">${character}</div>${back}</div></a>`;
+  return `<a data-person="${p.id}" class="tile ${tileState}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지${photoPrivate?", 원본 사진 비공개":""}"><div class="tile-inner"><div class="tile-face tile-front">${character}</div>${back}</div></a>`;
 }
 function home() {
   const categories=homeTabs;
@@ -89,7 +89,7 @@ function detail(id) {
     const loading=i<2?'eager':'lazy';
     return `<figure ${editing?`draggable="true" data-file="${escapeHtml(image.file)}" data-bucket="${key}"`:""} class="editorial-shot ${shotClass}" style="width:${width}${photoRatio}">${(original?photoMarkup:characterMarkup)(image,alt,loading)}${shotActions(image.file,key)}</figure>`;
   }).join('');
-  const originalNotice=p.permissions?.photo==='denied'?'<div class="original-permission-note"><p>비동의</p></div>':'';
+  const originalNotice=p.permissions?.photo==='denied'?'<div class="original-permission-note"><p>비공개</p></div>':'';
   const lookColumns=[{id:'daily',label:'일상 코디'},{id:'favorite',label:'가장 마음에 드는 코디'}].map(category=>{
     const slots=editedLayout(p);
     const originalKey=category.id+':original';
@@ -107,7 +107,7 @@ function detail(id) {
     '05':{pull:{after:7,text:'사람들에게 다양한 매력을 가진 사람으로 보이고 싶어요.'}}
   }[p.id];
   const interviewStatus=p.permissions?.interview;
-  const interviewNotice=interviewStatus==='declined'?'비동의':interviewStatus==='pending'?'인터뷰 참여 여부 확인 중':'인터뷰 준비 중';
+  const interviewNotice=interviewStatus==='declined'?'인터뷰 미진행':interviewStatus==='pending'?'인터뷰 참여 여부 확인 중':'인터뷰 준비 중';
   const interview=p.interviewHidden?'':p.interview && interviewStatus!=='declined'
     ? `<div class="interview-article"><div class="interview-questions">${p.interview.items.map((item,i)=>`<section class="interview-qa"><h4>${escapeHtml(item.question)}</h4>${item.answer.map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`).join('')}</section>${interviewStyle?.pull.after===i?`<blockquote class="interview-pull">“${escapeHtml(interviewStyle.pull.text)}”</blockquote>`:''}`).join('')}</div></div>`
     : `<p class="interview-status-note">${interviewNotice}</p>`;
