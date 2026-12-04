@@ -20,6 +20,7 @@ const displayName = p => p.name.replace(' / nii',' / nii');
 const photo = image => image.hoverOriginal ? imageUrl(image.hoverOriginal.file) : null;
 const plural = (n) => String(n).padStart(2,'0');
 const wordmarkImage = '<img src="./brand/type-romi.png?v=0864d4f0914df125" alt="type romi" width="1097" height="254">';
+const animatedWordmark = `<span class="wordmark-letters" aria-hidden="true">${Array.from({length:8},(_,index)=>`<span style="--letter:${index}"></span>`).join('')}</span>`;
 const homeTabs = [
   {id:'daily',category:'daily',label:'일상 코디'},
   {id:'favorite',category:'favorite',label:'가장 마음에 드는 코디'},
@@ -58,7 +59,7 @@ function home() {
       const picked=galleryPicks.get(p.id)[selectedTab.category];
       return picked?card(p,picked.image,picked.i,selectedTab):`<div class="tile tile-unavailable" data-person="${p.id}" aria-label="${escapeHtml(p.name)}: 이 분류의 코디 없음"></div>`;
     }).join('');
-  app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead"><h1 class="site-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}</h1><div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map((category,index)=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}"><img class="category-number" src="./brand/category-${index+1}${homeCategory===category.id?'-selected':''}.png?v=fef6fdd28ad2ed2b" alt=""></button>`).join('')}</div></header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
+  app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead"><h1 class="site-wordmark" title="Mathigon by Xiaoyuan Gao / notyourtypefoundry">${wordmarkImage}${animatedWordmark}</h1><div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map((category,index)=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}"><img class="category-number" src="./brand/category-${index+1}${homeCategory===category.id?'-selected':''}.png?v=fef6fdd28ad2ed2b" alt=""></button>`).join('')}</div></header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
   const selectCategory=category=>{homeCategory=category;home();document.getElementById(`home-tab-${category}`).focus()};
   document.querySelectorAll('.home-tabs button').forEach((button,index)=>{
     button.addEventListener('click',()=>selectCategory(button.dataset.category));
@@ -103,8 +104,7 @@ function detail(id) {
     return `<section class="look-column" aria-label="${category.label}"><div class="look-images"><div class="look-originals" aria-label="${category.label} 원본 사진"><div class="editorial originals-editorial" ${editing&&!originalNotice?`data-drop="${category.id}:original"`:""}>${originalNotice||renderShots(originals,true,category.id+':original')}${editing&&!originalNotice?'<div class="drop-hint">원본 사진</div>':''}</div>${requestCopy}${referencePhotos}</div><div class="look-generated" aria-label="${category.label} 생성 이미지"><div class="editorial generated-editorial" ${editing?`data-drop="${category.id}:generated"`:""}>${renderShots(generated,false,category.id+':generated')}${editing?'<div class="drop-hint">생성 이미지</div>':''}</div></div></div></section>`;
   }).join('');
   const interviewStyle={
-    '03':{pull:{after:8,text:'저는 오히려 그 안경이 제 이미지에 더 잘 맞는다고 생각해요.'}},
-    '05':{pull:{after:7,text:'사람들에게 다양한 매력을 가진 사람으로 보이고 싶어요.'}}
+    '03':{pull:{after:8,text:'저는 오히려 그 안경이 제 이미지에 더 잘 맞는다고 생각해요.'}}
   }[p.id];
   const interviewStatus=p.permissions?.interview;
   const interviewNotice=interviewStatus==='declined'?'인터뷰 미진행':interviewStatus==='pending'?'인터뷰 참여 여부 확인 중':'인터뷰 준비 중';
