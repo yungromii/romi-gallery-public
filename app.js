@@ -4,6 +4,7 @@ const app=document.getElementById('app');let archive=null,galleryOrder=null;cons
 let homeCategory = 'daily';
 let galleryPicks = null;
 let hoverThumbnails = {};
+let stopIdleHover = () => {};
 const landingThumbnailPicks = new Map();
 function selectedThumbnail(personId,category){
   const key=personId+':'+category;
@@ -20,25 +21,9 @@ const displayName = p => p.name.replace(' / nii',' / nii');
 const photo = image => image.hoverOriginal ? imageUrl(image.hoverOriginal.file) : null;
 const plural = (n) => String(n).padStart(2,'0');
 const wordmarkImage = '<img src="./brand/type-romi.png?v=0864d4f0914df125" alt="type romi" width="1097" height="254">';
-const animatedWordmark = `<span class="wordmark-letters" aria-hidden="true">${Array.from({length:8},(_,index)=>`<span style="--letter:${index}"></span>`).join('')}</span>`;
 const projectDescription = '실제 인물의 스타일을 수집하고, 학습된 AI를 활용해 규격화된 캐릭터 ‘로미 ROMI’의 형태로 재생성한다. 동일한 조형적 기준 안에서 각 인물의 개성이 어떻게 보존 혹은 생략되는지 살펴보고, 재현된 이미지에 대한 당사자의 반응과 감상을 인터뷰를 통해 기록한다. 이를 통해 실제 인물과 캐릭터화된 자아 사이의 관계를 탐구한다.';
 function setupWordmark() {
   const wordmark = app.querySelector('.home-wordmark');
-  const letters = wordmark.querySelector('.wordmark-letters');
-  const order = [...letters.children];
-  let lastLetter;
-  const shuffle = () => {
-    for(let i=order.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [order[i],order[j]]=[order[j],order[i]];
-    }
-    if(order[0]===lastLetter) [order[0],order[1]]=[order[1],order[0]];
-    order.forEach((letter,index)=>letter.style.setProperty('--blink-order',index));
-    lastLetter=order.at(-1);
-  };
-  shuffle();
-  letters.addEventListener('animationiteration',event=>{if(event.target===letters)shuffle()});
-
   const trigger = wordmark.querySelector('summary');
   wordmark.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')wordmark.open=true});
   wordmark.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')wordmark.open=false});
@@ -52,6 +37,55 @@ function setupWordmark() {
       trigger.focus();
     }
   });
+}
+function setupIdleHover(gallery) {
+  const idleDelay = 10000;
+  const flipDelay = 1650;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const listeners = new AbortController();
+  const options = {capture:true,passive:true,signal:listeners.signal};
+  const cards = [...gallery.querySelectorAll('.tile.has-original')].map(tile=>({
+    tile,
+    original:tile.querySelector('.landing-original'),
+  }));
+  let timer;
+  let flipped;
+
+  function flipRandomCard() {
+    const visible = cards.filter(({tile,original})=>{
+      if(tile===flipped||tile.matches(':hover, :focus-visible')||!original.complete||!original.naturalWidth) return false;
+      const rect=tile.getBoundingClientRect();
+      return rect.bottom>0&&rect.top<innerHeight&&rect.right>0&&rect.left<innerWidth;
+    });
+    flipped?.classList.remove('is-idle-hovered');
+    flipped=visible[Math.floor(Math.random()*visible.length)]?.tile;
+    flipped?.classList.add('is-idle-hovered');
+    timer=setTimeout(flipRandomCard,flipDelay);
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    flipped?.classList.remove('is-idle-hovered');
+    flipped=undefined;
+  }
+
+  function reset() {
+    stop();
+    if(!document.hidden&&!reducedMotion.matches) timer=setTimeout(flipRandomCard,idleDelay);
+  }
+
+  for(const event of ['pointermove','pointerdown','pointerup','wheel','scroll','keydown','resize','focus','pageshow']){
+    window.addEventListener(event,reset,options);
+  }
+  window.addEventListener('blur',stop,{signal:listeners.signal});
+  window.addEventListener('pagehide',stop,{signal:listeners.signal});
+  document.addEventListener('visibilitychange',reset,{signal:listeners.signal});
+  reducedMotion.addEventListener('change',reset,{signal:listeners.signal});
+  reset();
+  return ()=>{
+    listeners.abort();
+    stop();
+  };
 }
 const homeTabs = [
   {id:'daily',category:'daily',label:'일상 코디'},
@@ -74,6 +108,7 @@ function card(p, image, index, tab) {
   return `<a data-person="${p.id}" class="tile ${tileState}" href="${destination}" aria-label="${escapeHtml(p.name)} 상세 페이지, ${index+1}번째 이미지${photoPrivate?", 원본 사진 비공개":""}"><div class="tile-inner"><div class="tile-face tile-front">${character}</div>${back}</div></a>`;
 }
 function home() {
+  stopIdleHover();
   const categories=homeTabs;
   const selectedTab=categories.find(tab=>tab.id===homeCategory);
   if(!galleryOrder){
@@ -93,12 +128,13 @@ function home() {
     }).join('');
   app.innerHTML=`<div class="gallery-wrap"><header class="site-masthead">
     <details class="home-wordmark">
-      <summary aria-label="Type ROMI 프로젝트 설명"><h1 class="site-wordmark">${wordmarkImage}${animatedWordmark}</h1></summary>
+      <summary aria-label="Type ROMI 프로젝트 설명"><h1 class="site-wordmark">${wordmarkImage}</h1></summary>
       <div class="project-description"><p>${projectDescription}</p></div>
     </details>
     <div class="home-tabs" role="tablist" aria-label="코디 분류">${categories.map((category,index)=>`<button id="home-tab-${category.id}" type="button" role="tab" aria-selected="${homeCategory===category.id}" aria-controls="home-gallery" tabindex="${homeCategory===category.id?0:-1}" data-category="${category.id}" aria-label="${category.label}"><img class="category-number" src="./brand/category-${index+1}${homeCategory===category.id?'-selected':''}.png?v=521990e8d84d8c44" alt=""><img class="category-number category-number-hover" src="./brand/category-${index+1}-hover.png?v=521990e8d84d8c44" alt=""></button>`).join('')}</div>
   </header><div id="home-gallery" class="gallery" role="tabpanel" aria-labelledby="home-tab-${homeCategory}">${tiles}</div></div>`;
   setupWordmark();
+  stopIdleHover=setupIdleHover(app.querySelector('#home-gallery'));
   const selectCategory=category=>{homeCategory=category;home();document.getElementById(`home-tab-${category}`).focus()};
   document.querySelectorAll('.home-tabs button').forEach((button,index)=>{
     button.addEventListener('click',()=>selectCategory(button.dataset.category));
@@ -114,6 +150,7 @@ function home() {
 function detail(id) {
   const idx = archive.people.findIndex(p=>p.id===id);
   if(idx<0){home();return}
+  stopIdleHover();
   const p=archive.people[idx];
   const allImages=[...p.images.flatMap(image=>[image,image.detailImage].filter(Boolean)),...(p.extraPoses||[]),...(p.originalPhotos||[])];
   const byFile=new Map(allImages.map(image=>[image.file,image]));

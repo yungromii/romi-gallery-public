@@ -267,6 +267,8 @@ body:not(.is-home) .site-footer{display:none}
 @media(max-width:680px){.site-header{height:54px;padding:0 12px}.brand{font-size:1.7rem}.detail{padding:14px 8px 80px}.detail-nav{padding:0 4px;margin-bottom:12px}.editorial{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.editorial-shot:nth-child(n){grid-column:span 3}.editorial-shot:first-child{grid-column:span 6}.editorial-shot:nth-child(4n+4){grid-column:span 6}.detail .next-person{margin:40px 4px 0}.interview-dock{right:12px;bottom:12px}}
 @media(max-width:440px){.editorial{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-shot:nth-child(n){grid-column:span 1}.editorial-shot:first-child,.editorial-shot:nth-child(4n+4){grid-column:span 2}}
 .tile.no-original:hover .tile-inner,.tile.no-original:focus-visible .tile-inner{transform:none}
+.tile.is-idle-hovered{z-index:20}
+.tile.is-idle-hovered .tile-inner{transform:rotateY(180deg)}
 .tile-back:after{display:none}
 .tile-back-private{display:grid;place-items:center;background:#fff;color:#111;font-size:12px}
 .detail-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:clamp(16px,2.2vw,36px);align-items:stretch}
@@ -444,25 +446,6 @@ body:not(.is-home) .site-footer{display:none}
   font:400 13px/1.6 'Onul Samhwagothic','SM3 Naru',sans-serif;
   overflow-wrap:anywhere;
 }
-.wordmark-letters{display:none}
-@media(prefers-reduced-motion:no-preference){
-  .is-home .site-wordmark img{opacity:0}
-  .wordmark-letters,.wordmark-letters span{display:block;position:absolute;inset:0}
-  .wordmark-letters{animation:wordmark-cycle 1.12s linear infinite}
-  .wordmark-letters span{
-    background-image:url("./brand/type-romi-letters.png?v=8215241a593cf213");
-    background-repeat:no-repeat;
-    background-size:100% 800%;
-    background-position:0 calc(var(--letter) * 100% / 7);
-    animation:wordmark-blink 1.12s step-end infinite;
-    animation-delay:calc(var(--blink-order,0) * 140ms - 1120ms);
-  }
-  @keyframes wordmark-cycle{from,to{opacity:1}}
-  @keyframes wordmark-blink{
-    0%{opacity:0}
-    9%,100%{opacity:1}
-  }
-}
 .home-tabs{grid-column:3;grid-row:1;justify-self:end;display:flex;gap:4px}
 .home-tabs button{
   appearance:none;
@@ -480,8 +463,8 @@ body:not(.is-home) .site-footer{display:none}
 .home-tabs .category-number{grid-area:1/1;width:auto;height:clamp(17px,2vw,23px)}
 .home-tabs .category-number-hover{visibility:hidden}
 @media(hover:hover){
-  .home-tabs button:hover .category-number{visibility:hidden}
-  .home-tabs button:hover .category-number-hover{visibility:visible}
+  .home-tabs button[aria-selected="false"]:hover .category-number{visibility:hidden}
+  .home-tabs button[aria-selected="false"]:hover .category-number-hover{visibility:visible}
 }
 .home-tabs button:focus-visible{outline:1px solid #000}
 /* Editing controls stay outside the published composition. */
